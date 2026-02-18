@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>News Reader</title>
+  <style>
+    body {
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      background: #f8f9fa;
+      color: #212529;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background: #cc0000;
+      color: white;
+      padding: 15px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+    header h1 {
+      margin: 0;
+      font-size: 24px;
+      letter-spacing: 1px;
+    }
+    nav button {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 16px;
+      margin-left: 15px;
+      cursor: pointer;
+      padding: 5px 10px;
+      border-bottom: 2px solid transparent;
+      transition: border-color 0.3s;
+    }
+    nav button:hover {
+      border-bottom: 2px solid #fff;
+    }
+    #news {
+      max-width: 900px;
+      margin: 20px auto;
+      padding: 0 20px;
+    }
+    /* Berita utama default (utama) */
+    .main-news {
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      margin-bottom: 30px;
+      overflow: hidden;
+    }
+    .main-news img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .main-news .content {
+      padding: 20px;
+    }
+    .main-news h2 {
+      margin: 0 0 15px;
+      font-size: 28px;
+      font-weight: bold;
+      color: #cc0000;
+    }
+    .main-news p {
+      line-height: 1.6;
+      font-size: 16px;
+      color: #333;
+    }
+    /* Berita utama untuk kategori lain */
+    .main-news-side {
+      display: flex;
+      align-items: flex-start;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      margin-bottom: 30px;
+      overflow: hidden;
+    }
+    .main-news-side img {
+      width: 50%;
+      height: auto;
+      object-fit: cover;
+    }
+    .main-news-side .content {
+      padding: 20px;
+      flex: 1;
+    }
+    .main-news-side h2 {
+      margin: 0 0 15px;
+      font-size: 24px;
+      font-weight: bold;
+      color: #cc0000;
+    }
+    .main-news-side p {
+      font-size: 15px;
+      line-height: 1.6;
+      color: #333;
+    }
+    /* Subjudul Berita Terkini */
+    .latest-title {
+      font-size: 20px;
+      font-weight: bold;
+      color: #212529;
+      margin: 20px 0 10px;
+    }
+    /* 5 berita terkini */
+    .latest-news {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    .news-item {
+      display: flex;
+      align-items: flex-start;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      overflow: hidden;
+      transition: background 0.2s;
+    }
+    .news-item:hover {
+      background: #f1f1f1;
+    }
+    .news-item img {
+      width: 120px;
+      height: 80px;
+      object-fit: cover;
+    }
+    .news-item .info {
+      padding: 10px;
+    }
+    .news-item h4 {
+      margin: 0 0 8px;
+      font-size: 16px;
+      font-weight: bold;
+      color: #212529;
+    }
+    .news-item p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.4;
+      color: #555;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>News Reader</h1>
+    <nav>
+      <button onclick="loadNews('utama')">Beranda</button>
+      <button onclick="loadNews('olahraga')">Olahraga</button>
+      <button onclick="loadNews('teknologi')">Teknologi</button>
+      <button onclick="loadNews('hiburan')">Hiburan</button>
+    </nav>
+  </header>
+
+  <div id="news"></div>
+
+  <script>
+    window.onload = function() {
+      loadNews('utama');
+    };
+
+    function loadNews(category) {
+      let xhr = new XMLHttpRequest();
+      xhr.open("GET", "news.json", true);
+      xhr.onreadystatechange = function() {
+        if (xhr.readyState === 4 && xhr.status === 200) {
+          let data = JSON.parse(xhr.responseText);
+          displayNews(data[category], category);
+        }
+      };
+      xhr.send();
+    }
+
+    function displayNews(articles, category) {
+      let container = document.getElementById("news");
+      container.innerHTML = "";
+
+      if (!articles || articles.length === 0) return;
+
+      let main = articles[0];
+      let mainNews;
+
+      // Berita utama
+      if (category === "utama") {
+        mainNews = document.createElement("div");
+        mainNews.className = "main-news";
+        mainNews.innerHTML = `
+          <img src="${main.gambar}" alt="${main.judul}">
+          <div class="content">
+            <h2>${main.judul}</h2>
+            <p>${main.isi}</p>
+          </div>
+        `;
+      } else {
+        mainNews = document.createElement("div");
+        mainNews.className = "main-news-side";
+        mainNews.innerHTML = `
+          <div class="content">
+            <h2>${main.judul}</h2>
+            <p>${main.isi}</p>
+          </div>
+          <img src="${main.gambar}" alt="${main.judul}">
+        `;
+      }
+      container.appendChild(mainNews);
+
+      // Subjudul Berita Terkini
+      let latestTitle = document.createElement("div");
+      latestTitle.className = "latest-title";
+      latestTitle.textContent = "Berita Terkini";
+      container.appendChild(latestTitle);
+
+      // 5 berita terkini
+      let latestContainer = document.createElement("div");
+      latestContainer.className = "latest-news";
+
+      articles.slice(1, 6).forEach(item => {
+        let newsItem = document.createElement("div");
+        newsItem.className = "news-item";
+        newsItem.innerHTML = `
+          <img src="${item.gambar}" alt="${item.judul}">
+          <div class="info">
+            <h4>${item.judul}</h4>
+            <p>${item.isi.substring(0, 120)}...</p>
+          </div>
+        `;
+        latestContainer.appendChild(newsItem);
+      });
+
+      container.appendChild(latestContainer);
+    }
+  </script>
+</body>
+</html>
